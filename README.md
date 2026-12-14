@@ -66,7 +66,17 @@ Tell it everything you know about the decision first: numbers, deadlines, what y
 
 ## What it costs
 
-A for/against trial with 12 jurors is 18 sub-agent calls: 2 openings, 2 cross-examinations, 1 set of rulings, 12 jurors, 1 verdict. `--quick` is 11. Each call is a full Claude Code sub-agent, roughly 60K tokens with its setup, so `--quick` with Haiku is the cheap way to run it. `plan` prints the numbers before anything is spent.
+Each sub-agent call is a full Claude Code sub-agent, roughly 60K tokens with its setup. `plan` prints the numbers before anything is spent.
+
+| trial | sub-agent calls | about |
+| --- | --- | --- |
+| for/against, 12 jurors (default) | 18 | 1.1M tokens |
+| for/against, 7 jurors | 13 | 0.8M tokens |
+| for/against, `--quick` (5 jurors) | 11 | 0.7M tokens |
+| 3 options, `--quick` | 13 | 0.8M tokens |
+| for/against, 1 juror | 7 | 0.4M tokens |
+
+That's 2 openings, 2 cross-examinations, 1 set of rulings (skipped when nobody objects), one call per juror and 1 verdict. Jurors run on Haiku by default, so most of a trial is cheap. `--quick` with `--model haiku` is the cheapest full trial.
 
 ## A real trial
 
@@ -74,7 +84,32 @@ A for/against trial with 12 jurors is 18 sub-agent calls: 2 openings, 2 cross-ex
 
 ## How it works
 
-`skills/courtroom/courtroom.py` does the bookkeeping: it deals the jurors, writes every sub-agent's brief, checks every output (a malformed objection is thrown out, an unreadable vote is re-run), numbers the objections, counts the votes and writes the transcript. The Claude session running the skill is only the clerk: it launches the sub-agents and never argues, votes or judges. The jury's result is counted in code, so the judge can explain the verdict but can't change it. A hung jury is the only time the judge decides.
+`skills/courtroom/courtroom.py` does the bookkeeping: it deals the jurors, writes every sub-agent's brief, checks every output, numbers the objections, counts the votes and writes the transcript. The Claude session running the skill is only the clerk: it launches the sub-agents and never argues, votes or judges.
+
+A few rules are enforced in code, not left to the models:
+- **Objections must be real.** An objection has to target an existing claim of another side, name one of five types (speculation, no-evidence, contradicts-record, misleading, irrelevant) and give a reason. Anything else is thrown out. Each side gets at most 5.
+- **Struck means struck.** Jurors and the judge are told exactly which claims were sustained against and must ignore them.
+- **The jury decides.** Votes are counted by the tool. The judge explains the verdict and sets conditions but can't change the result. Only a hung jury gives the judge a casting vote.
+- **Nothing is lost.** Every brief, statement, objection, ruling and vote is kept in `.courtroom/<case>/`. An unreadable output is deleted and that one job is re-run. If the conversation gets compacted mid-trial, `next` picks it up from the state file.
+
+## The fine print
+
+- The court only knows the case file. A trial is as good as the facts in it: if a number or a constraint never made it in, nobody argued about it.
+- A verdict is a structured second opinion, not legal, financial or medical advice. For anything high-stakes, read the transcript, not just the verdict.
+- Juror lenses make the jury disagree in useful ways; they are not real people or experts.
+- The lawyers argue from the case file and anything it points to. They can read files and run read-only commands for evidence, and they never change your project.
+
+## Files
+
+```
+skills/courtroom/
+  SKILL.md          what Claude does when you run /courtroom
+  courtroom.py      the bookkeeping: state, briefs, validation, tally, transcript (standard library only)
+  jurors.json       24 juror lenses, dealt at random (seeded)
+  briefs/           the brief each sub-agent gets: opening, cross, rulings, juror, verdict
+tests/              12 tests: full trials with stand-in sub-agents, objection rules, hung juries, budgets
+examples/           a full transcript from a real run
+```
 
 Tests: `python3 -m unittest discover -s tests`
 
