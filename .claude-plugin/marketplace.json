@@ -1,0 +1,19 @@
+{
+  "name": "courtroom-skill",
+  "owner": {
+    "name": "cratosgpt",
+    "url": "https://github.com/cratosgpt"
+  },
+  "plugins": [
+    {
+      "name": "courtroom-skill",
+      "description": "Puts an idea on trial: two sub-agent lawyers argue for and against, the judge rules on objections, a jury with different lenses votes, and the judge writes the verdict and its conditions.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/cratosgpt/courtroom-skill"
+    }
+  ],
+  "metadata": {
+    "description": "The Courtroom skill for Claude Code: a trial for your ideas."
+  }
+}

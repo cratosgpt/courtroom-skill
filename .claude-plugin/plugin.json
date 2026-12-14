@@ -1,0 +1,10 @@
+{
+  "name": "courtroom-skill",
+  "description": "Put any idea on trial: a prosecution and a defence argue it, objections get ruled on, a jury of sub-agents votes, and a judge hands down the verdict. Free Claude Code skill.",
+  "version": "1.0.0",
+  "author": {"name": "cratosgpt", "url": "https://github.com/cratosgpt"},
+  "homepage": "https://github.com/cratosgpt/courtroom-skill",
+  "repository": "https://github.com/cratosgpt/courtroom-skill",
+  "license": "MIT",
+  "keywords": ["claude-code", "subagents", "multi-agent", "decision-making", "debate", "courtroom", "jury"]
+}
